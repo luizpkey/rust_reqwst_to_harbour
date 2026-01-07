@@ -1,35 +1,35 @@
 # Ponte FFI Segura: Rust ? Harbour Project
 
-Esta biblioteca implementa uma ponte FFI (Foreign Function Interface) robusta e segura entre Rust e Harbour Project, permitindo utilizar a biblioteca `reqwest` para requisiÁıes HTTP a partir do Harbour.
+Esta biblioteca implementa uma ponte FFI (Foreign Function Interface) robusta e segura entre Rust e Harbour Project, permitindo utilizar a biblioteca `reqwest` para requisi√ß√µes HTTP a partir do Harbour.
 
-## ?? CaracterÌsticas
+## ?? Caracter√≠sticas
 
-? **SeguranÁa contra Panics**: Todos os pontos de entrada FFI utilizam `std::panic::catch_unwind` para capturar panics e evitar propagaÁ„o para o Harbour
-? **Gerenciamento de MemÛria**: UtilizaÁ„o de `CString` com liberaÁ„o explÌcita para evitar vazamentos
-? **Bridge Async-to-Sync**: Runtime Tokio compartilhado usando `block_on` para expor funÁıes sÌncronas
-? **Tratamento de Erros**: Retorno de strings com prefixo "ERROR:" para f·cil identificaÁ„o de falhas
-? **Thread-Safe**: Runtime Tokio inicializado uma ˙nica vez usando `std::sync::Once`
+? **Seguran√ßa contra Panics**: Todos os pontos de entrada FFI utilizam `std::panic::catch_unwind` para capturar panics e evitar propaga√ß√£o para o Harbour
+? **Gerenciamento de Mem√≥ria**: Utiliza√ß√£o de `CString` com libera√ß√£o expl√≠cita para evitar vazamentos
+? **Bridge Async-to-Sync**: Runtime Tokio compartilhado usando `block_on` para expor fun√ß√µes s√≠ncronas
+? **Tratamento de Erros**: Retorno de strings com prefixo "ERROR:" para f√°cil identifica√ß√£o de falhas
+? **Thread-Safe**: Runtime Tokio inicializado uma √∫nica vez usando `std::sync::Once`
 
 ## ?? Estrutura do Projeto
 
 ```
 /usr/comparta/sg/
-??? main.prg              # CÛdigo Harbour com wrappers FFI
-??? README.md             # Esta documentaÁ„o
+??? main.prg              # C√≥digo Harbour com wrappers FFI
+??? README.md             # Esta documenta√ß√£o
 ??? build.sh              # Script de build
 ??? src_rust/
-    ??? Cargo.toml        # ConfiguraÁ„o do projeto Rust
+    ??? Cargo.toml        # Configura√ß√£o do projeto Rust
     ??? src/
-        ??? lib.rs        # ImplementaÁ„o FFI em Rust
+        ??? lib.rs        # Implementa√ß√£o FFI em Rust
 ```
 
-## ?? InstalaÁ„o e Build
+## ?? Instala√ß√£o e Build
 
-### PrÈ-requisitos
+### Pr√©-requisitos
 
 - **Rust** (1.70+): `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
 - **Harbour Compiler**: Instalado e configurado no PATH
-- **GCC/Clang**: Para compilaÁ„o C
+- **GCC/Clang**: Para compila√ß√£o C
 
 ### Build da Biblioteca Rust
 
@@ -38,15 +38,15 @@ cd /usr/comparta/sg/src_rust
 cargo build --release
 ```
 
-A biblioteca compilada estar· em:
+A biblioteca compilada estar√° em:
 - Linux: `target/release/libcomparta_http.so`
 - macOS: `target/release/libcomparta_http.dylib`
 - Windows: `target/release/comparta_http.dll`
 
-### CompilaÁ„o do Harbour
+### Compila√ß√£o do Harbour
 
 ```bash
-# Adapte os paths conforme sua instalaÁ„o do Harbour
+# Adapte os paths conforme sua instala√ß√£o do Harbour
 hbmk2 main.prg -Lsrc_rust/target/release -lcomparta_http
 ```
 
@@ -54,13 +54,13 @@ hbmk2 main.prg -Lsrc_rust/target/release -lcomparta_http
 
 ### `RUST_HTTP_GET(cUrl) ? cResponse`
 
-Realiza uma requisiÁ„o HTTP GET.
+Realiza uma requisi√ß√£o HTTP GET.
 
-**Par‚metros:**
-- `cUrl` (String): URL completa (deve comeÁar com http:// ou https://)
+**Par√¢metros:**
+- `cUrl` (String): URL completa (deve come√ßar com http:// ou https://)
 
 **Retorno:**
-- String com o corpo da resposta ou mensagem de erro comeÁando com "ERROR:"
+- String com o corpo da resposta ou mensagem de erro come√ßando com "ERROR:"
 
 **Exemplo:**
 ```harbour
@@ -78,9 +78,9 @@ ENDIF
 
 ### `RUST_HTTP_POST(cUrl, cJsonPayload) ? cResponse`
 
-Realiza uma requisiÁ„o HTTP POST com payload JSON.
+Realiza uma requisi√ß√£o HTTP POST com payload JSON.
 
-**Par‚metros:**
+**Par√¢metros:**
 - `cUrl` (String): URL completa
 - `cJsonPayload` (String): Dados JSON a serem enviados
 
@@ -90,7 +90,7 @@ Realiza uma requisiÁ„o HTTP POST com payload JSON.
 **Exemplo:**
 ```harbour
 cUrl := "https://httpbin.org/post"
-cJson := '{"name":"Jo„o Silva","email":"joao@example.com"}'
+cJson := '{"name":"Jo√£o Silva","email":"joao@example.com"}'
 cResponse := RUST_HTTP_POST(cUrl, cJson)
 ? cResponse
 ```
@@ -99,21 +99,21 @@ cResponse := RUST_HTTP_POST(cUrl, cJson)
 
 ### `RUST_URL_VALID(cUrl) ? nValid`
 
-Valida o formato b·sico de uma URL.
+Valida o formato b√°sico de uma URL.
 
-**Par‚metros:**
+**Par√¢metros:**
 - `cUrl` (String): URL a ser validada
 
 **Retorno:**
-- `1` se a URL È v·lida
-- `0` se a URL È inv·lida
+- `1` se a URL √© v√°lida
+- `0` se a URL √© inv√°lida
 
 **Exemplo:**
 ```harbour
 IF RUST_URL_VALID("https://example.com") == 1
-   ? "URL v·lida"
+   ? "URL v√°lida"
 ELSE
-   ? "URL inv·lida"
+   ? "URL inv√°lida"
 ENDIF
 ```
 
@@ -121,45 +121,45 @@ ENDIF
 
 ### `RUST_VERSION() ? cVersion`
 
-Retorna a vers„o da biblioteca Rust.
+Retorna a vers√£o da biblioteca Rust.
 
 **Retorno:**
-- String com a vers„o (ex: "comparta_http v0.1.0")
+- String com a vers√£o (ex: "comparta_http v0.1.0")
 
 **Exemplo:**
 ```harbour
 ? "Biblioteca:", RUST_VERSION()
 ```
 
-## ?? Aspectos de SeguranÁa
+## ?? Aspectos de Seguran√ßa
 
-### 1. ProteÁ„o contra Panics
+### 1. Prote√ß√£o contra Panics
 
-Todas as funÁıes FFI utilizam `catch_unwind` para capturar panics:
+Todas as fun√ß√µes FFI utilizam `catch_unwind` para capturar panics:
 
 ```rust
 catch_panic!({
-    // CÛdigo que pode gerar panic
+    // C√≥digo que pode gerar panic
 })
 ```
 
-Se um panic ocorrer, a funÁ„o retorna uma mensagem de erro ou ponteiro nulo, **nunca propagando o panic para o Harbour**.
+Se um panic ocorrer, a fun√ß√£o retorna uma mensagem de erro ou ponteiro nulo, **nunca propagando o panic para o Harbour**.
 
-### 2. Gerenciamento de MemÛria
+### 2. Gerenciamento de Mem√≥ria
 
-**CRÕTICO**: Strings retornadas pelo Rust s„o alocadas no heap e **DEVEM** ser liberadas:
+**CR√çTICO**: Strings retornadas pelo Rust s√£o alocadas no heap e **DEVEM** ser liberadas:
 
 ```harbour
 cResponse := RUST_HTTP_GET(cUrl)
 // ... usar cResponse ...
-// N√O È necess·rio liberar manualmente - o wrapper j· faz isso
+// N√ÉO √© necess√°rio liberar manualmente - o wrapper j√° faz isso
 ```
 
-O wrapper C em `main.prg` cuida automaticamente da liberaÁ„o usando `rust_free_string()`.
+O wrapper C em `main.prg` cuida automaticamente da libera√ß√£o usando `rust_free_string()`.
 
-### 3. ValidaÁ„o de Ponteiros
+### 3. Valida√ß√£o de Ponteiros
 
-Todos os ponteiros recebidos s„o validados antes do uso:
+Todos os ponteiros recebidos s√£o validados antes do uso:
 
 ```rust
 if url_ptr.is_null() {
@@ -171,7 +171,7 @@ if url_ptr.is_null() {
 
 ### 4. Runtime Tokio Compartilhado
 
-O runtime È inicializado uma ˙nica vez e reutilizado:
+O runtime √© inicializado uma √∫nica vez e reutilizado:
 
 ```rust
 static INIT: Once = Once::new();
@@ -207,13 +207,13 @@ hbmk2 main.prg -Lsrc_rust/target/release -lcomparta_http
 
 ## ?? Tratamento de Erros
 
-Todas as respostas de erro comeÁam com o prefixo `"ERROR:"`:
+Todas as respostas de erro come√ßam com o prefixo `"ERROR:"`:
 
 ```harbour
 cResponse := RUST_HTTP_GET(cUrl)
 
 IF Left(cResponse, 6) == "ERROR:"
-   ? "Falha na requisiÁ„o:", cResponse
+   ? "Falha na requisi√ß√£o:", cResponse
    // Exemplo: "ERROR: HTTP request failed: connection timeout"
 ELSE
    ? "Sucesso:", cResponse
@@ -225,22 +225,22 @@ ENDIF
 | Erro | Causa |
 |------|-------|
 | `ERROR: URL pointer is null` | Ponteiro nulo passado |
-| `ERROR: Invalid UTF-8 in URL` | URL contÈm bytes inv·lidos |
-| `ERROR: HTTP status 404` | Recurso n„o encontrado |
-| `ERROR: HTTP request failed: connection timeout` | Timeout de conex„o |
-| `PANIC: Unhandled panic in Rust FFI` | Panic n„o capturado (muito raro) |
+| `ERROR: Invalid UTF-8 in URL` | URL cont√©m bytes inv√°lidos |
+| `ERROR: HTTP status 404` | Recurso n√£o encontrado |
+| `ERROR: HTTP request failed: connection timeout` | Timeout de conex√£o |
+| `PANIC: Unhandled panic in Rust FFI` | Panic n√£o capturado (muito raro) |
 
 ## ?? Performance
 
-- **Runtime Compartilhado**: O runtime Tokio È criado uma ˙nica vez, evitando overhead de inicializaÁ„o
-- **CompilaÁ„o Otimizada**: Build release com LTO (Link-Time Optimization)
-- **Thread-Safe**: M˙ltiplas threads Harbour podem chamar as funÁıes simultaneamente
+- **Runtime Compartilhado**: O runtime Tokio √© criado uma √∫nica vez, evitando overhead de inicializa√ß√£o
+- **Compila√ß√£o Otimizada**: Build release com LTO (Link-Time Optimization)
+- **Thread-Safe**: M√∫ltiplas threads Harbour podem chamar as fun√ß√µes simultaneamente
 
-## ?? ConfiguraÁ„o AvanÁada
+## ?? Configura√ß√£o Avan√ßada
 
-### Timeout de RequisiÁıes
+### Timeout de Requisi√ß√µes
 
-Para adicionar timeout, modifique o cÛdigo Rust:
+Para adicionar timeout, modifique o c√≥digo Rust:
 
 ```rust
 let client = reqwest::Client::builder()
@@ -259,20 +259,20 @@ let client = reqwest::Client::builder()
     .unwrap();
 ```
 
-## ?? LicenÁa
+## ?? Licen√ßa
 
-Este cÛdigo È fornecido como exemplo educacional. Adapte conforme necess·rio para seu projeto.
+Este c√≥digo √© fornecido como exemplo educacional. Adapte conforme necess√°rio para seu projeto.
 
-## ?? ContribuiÁıes
+## ?? Contribui√ß√µes
 
 Melhorias sugeridas:
 - [ ] Adicionar suporte a headers customizados
-- [ ] Implementar requisiÁıes PUT/PATCH/DELETE
-- [ ] Adicionar suporte a autenticaÁ„o (Basic, Bearer)
-- [ ] Pool de conexıes HTTP
-- [ ] Logging configur·vel
+- [ ] Implementar requisi√ß√µes PUT/PATCH/DELETE
+- [ ] Adicionar suporte a autentica√ß√£o (Basic, Bearer)
+- [ ] Pool de conex√µes HTTP
+- [ ] Logging configur√°vel
 
-## ?? ReferÍncias
+## ?? Refer√™ncias
 
 - [The Rust FFI Omnibus](http://jakegoulding.com/rust-ffi-omnibus/)
 - [Harbour Project Documentation](https://harbour.github.io/)

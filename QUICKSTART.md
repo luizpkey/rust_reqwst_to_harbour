@@ -1,6 +1,6 @@
 # ?? Quick Start Guide - FFI Rust ? Harbour
 
-## InstalaÁ„o R·pida (5 minutos)
+## Instala√ß√£o R√°pida (5 minutos)
 
 ### 1?? Instalar Rust
 
@@ -16,22 +16,22 @@ cd /usr/comparta/sg
 make rust    # ou: ./build.sh
 ```
 
-### 3?? Usar na AplicaÁ„o
+### 3?? Usar na Aplica√ß√£o
 
 ```harbour
-// RequisiÁ„o GET simples
+// Requisi√ß√£o GET simples
 cResponse := RUST_HTTP_GET("https://api.github.com/zen")
 ? cResponse
 
-// RequisiÁ„o POST com JSON
-cJson := '{"name":"Jo„o","age":30}'
+// Requisi√ß√£o POST com JSON
+cJson := '{"name":"Jo√£o","age":30}'
 cResponse := RUST_HTTP_POST("https://httpbin.org/post", cJson)
 ? cResponse
 ```
 
 ---
 
-## ?? ReferÍncia R·pida de APIs
+## ?? Refer√™ncia R√°pida de APIs
 
 ### RUST_HTTP_GET(cUrl)
 ```harbour
@@ -55,25 +55,25 @@ cResponse := RUST_HTTP_POST(cUrl, cJson)
 ### RUST_URL_VALID(cUrl)
 ```harbour
 IF RUST_URL_VALID("https://example.com") == 1
-   ? "URL v·lida"
+   ? "URL v√°lida"
 ENDIF
 ```
 
 ### RUST_VERSION()
 ```harbour
-? "Vers„o da biblioteca:", RUST_VERSION()
+? "Vers√£o da biblioteca:", RUST_VERSION()
 ```
 
 ---
 
-## ?? Comandos ⁄teis
+## ?? Comandos √öteis
 
 ### Build
 
 ```bash
 make                # Compila tudo
-make rust           # SÛ Rust
-make harbour        # SÛ Harbour
+make rust           # S√≥ Rust
+make harbour        # S√≥ Harbour
 make examples       # Compila exemplos
 ```
 
@@ -89,7 +89,7 @@ make run-examples   # Executa exemplos
 ```bash
 make test           # Testes Rust
 make lint           # Linter (clippy)
-make fmt            # Formata cÛdigo
+make fmt            # Formata c√≥digo
 ```
 
 ### Limpeza
@@ -101,7 +101,7 @@ make rebuild        # Limpa e recompila
 
 ---
 
-## ? Exemplos de CÛdigo
+## ? Exemplos de C√≥digo
 
 ### GET com tratamento de erro
 ```harbour
@@ -109,7 +109,7 @@ FUNCTION BuscarDados(cUrl)
    LOCAL cResponse
 
    IF RUST_URL_VALID(cUrl) != 1
-      RETURN "Erro: URL inv·lida"
+      RETURN "Erro: URL inv√°lida"
    ENDIF
 
    cResponse := RUST_HTTP_GET(cUrl)
@@ -121,7 +121,7 @@ FUNCTION BuscarDados(cUrl)
    RETURN cResponse
 ```
 
-### POST com construÁ„o de JSON
+### POST com constru√ß√£o de JSON
 ```harbour
 FUNCTION EnviarUsuario(cNome, cEmail, nIdade)
    LOCAL cUrl, cJson, cResponse
@@ -139,7 +139,7 @@ FUNCTION EnviarUsuario(cNome, cEmail, nIdade)
    RETURN Left(cResponse, 6) != "ERROR:"
 ```
 
-### M˙ltiplas requisiÁıes
+### M√∫ltiplas requisi√ß√µes
 ```harbour
 FUNCTION ConsultarVarios(aUrls)
    LOCAL i, cUrl, cResponse, aResultados := {}
@@ -151,7 +151,7 @@ FUNCTION ConsultarVarios(aUrls)
          cResponse := RUST_HTTP_GET(cUrl)
          AAdd(aResultados, {cUrl, cResponse, Left(cResponse, 6) != "ERROR:"})
       ELSE
-         AAdd(aResultados, {cUrl, "URL inv·lida", .F.})
+         AAdd(aResultados, {cUrl, "URL inv√°lida", .F.})
       ENDIF
    NEXT
 
@@ -180,17 +180,17 @@ source $HOME/.cargo/env
 ### Erro: "ERROR: HTTP request failed: connection timeout"
 
 - Verifique conectividade com internet
-- URL pode estar temporariamente indisponÌvel
-- Configure timeout maior (requer modificaÁ„o no cÛdigo Rust)
+- URL pode estar temporariamente indispon√≠vel
+- Configure timeout maior (requer modifica√ß√£o no c√≥digo Rust)
 
 ### Erro: "ERROR: HTTP status 404"
 
-- URL n„o existe ou est· incorreta
-- Verifique se o endpoint da API est· correto
+- URL n√£o existe ou est√° incorreta
+- Verifique se o endpoint da API est√° correto
 
 ---
 
-## ?? Checklist de IntegraÁ„o
+## ?? Checklist de Integra√ß√£o
 
 - [ ] Rust instalado (`cargo --version`)
 - [ ] Biblioteca compilada (`make rust`)
@@ -202,28 +202,28 @@ source $HOME/.cargo/env
 
 ---
 
-## ?? Pontos de AtenÁ„o
+## ?? Pontos de Aten√ß√£o
 
 ### ? O que a biblioteca FAZ automaticamente:
 
 - ? Captura panics do Rust
 - ? Valida ponteiros
-- ? Gerencia memÛria (sem leaks)
+- ? Gerencia mem√≥ria (sem leaks)
 - ? Converte tipos C ? Rust
-- ? Retorna erros trat·veis
+- ? Retorna erros trat√°veis
 
-### ?? O que VOC  precisa fazer:
+### ?? O que VOC√ä precisa fazer:
 
 - ?? Validar URLs antes de usar
-- ?? Verificar se resposta contÈm "ERROR:"
-- ?? Garantir JSON v·lido no POST
+- ?? Verificar se resposta cont√©m "ERROR:"
+- ?? Garantir JSON v√°lido no POST
 - ?? Configurar LD_LIBRARY_PATH antes de executar
 
 ---
 
 ## ?? Performance Esperada
 
-| OperaÁ„o | Tempo TÌpico |
+| Opera√ß√£o | Tempo T√≠pico |
 |----------|--------------|
 | Primeira chamada | ~5ms |
 | Chamadas seguintes | ~0.15ms |
@@ -231,31 +231,31 @@ source $HOME/.cargo/env
 | GET internet | ~250ms |
 | POST | ~15ms |
 
-*Overhead do FFI È < 1% do tempo total*
+*Overhead do FFI √© < 1% do tempo total*
 
 ---
 
 ## ?? Suporte
 
-### DocumentaÁ„o Completa
-- [README.md](README.md) - DocumentaÁ„o principal
-- [TECHNICAL.md](TECHNICAL.md) - Detalhes tÈcnicos
-- [examples.prg](examples.prg) - Exemplos de cÛdigo
+### Documenta√ß√£o Completa
+- [README.md](README.md) - Documenta√ß√£o principal
+- [TECHNICAL.md](TECHNICAL.md) - Detalhes t√©cnicos
+- [examples.prg](examples.prg) - Exemplos de c√≥digo
 
-### Links ⁄teis
+### Links √öteis
 - Rust: https://www.rust-lang.org/
 - Harbour: https://harbour.github.io/
 - reqwest: https://docs.rs/reqwest/
 
 ---
 
-## ?? PrÛximos Passos
+## ?? Pr√≥ximos Passos
 
-1. **Testar instalaÁ„o**: `make test && make run`
-2. **Integrar no projeto**: Adicione ao seu cÛdigo Harbour
+1. **Testar instala√ß√£o**: `make test && make run`
+2. **Integrar no projeto**: Adicione ao seu c√≥digo Harbour
 3. **Personalizar**: Ajuste URLs e JSONs conforme necessidade
-4. **ProduÁ„o**: Compile em modo release e instale (`make install`)
+4. **Produ√ß√£o**: Compile em modo release e instale (`make install`)
 
 ---
 
-**?? Dica**: Execute `make help` para ver todos os comandos disponÌveis!
+**?? Dica**: Execute `make help` para ver todos os comandos dispon√≠veis!

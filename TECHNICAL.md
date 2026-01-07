@@ -1,40 +1,40 @@
-# DocumentaÁ„o TÈcnica - Ponte FFI Rust ? Harbour
+# Documenta√ß√£o T√©cnica - Ponte FFI Rust ? Harbour
 
 ## ?? Arquitetura do Sistema
 
-### Vis„o Geral
+### Vis√£o Geral
 
 ```
 ???????????????????????????????????????????????????????????????
-?                    AplicaÁ„o Harbour                        ?
+?                    Aplica√ß√£o Harbour                        ?
 ?  (main.prg, examples.prg)                                   ?
-?  ï LÛgica de negÛcio                                        ?
-?  ï Interface com usu·rio                                    ?
+?  ¬ï L√≥gica de neg√≥cio                                        ?
+?  ¬ï Interface com usu√°rio                                    ?
 ???????????????????????????????????????????????????????????????
                      ? Chamadas FFI (extern "C")
                      ?
 ???????????????????????????????????????????????????????????????
 ?              Camada C Wrapper (main.prg)                    ?
-?  ï HB_FUNC wrappers                                         ?
-?  ï Convers„o de tipos Harbour ? C                          ?
-?  ï Gerenciamento de memÛria Harbour-side                   ?
+?  ¬ï HB_FUNC wrappers                                         ?
+?  ¬ï Convers√£o de tipos Harbour ? C                          ?
+?  ¬ï Gerenciamento de mem√≥ria Harbour-side                   ?
 ???????????????????????????????????????????????????????????????
                      ? Ponteiros C (char*, int)
                      ?
 ???????????????????????????????????????????????????????????????
 ?          Camada FFI Rust (lib.rs)                           ?
-?  ï #[no_mangle] pub extern "C" fn                          ?
-?  ï std::panic::catch_unwind                                 ?
-?  ï Convers„o C ? Rust (CString, CStr)                      ?
-?  ï ValidaÁ„o de ponteiros                                   ?
+?  ¬ï #[no_mangle] pub extern "C" fn                          ?
+?  ¬ï std::panic::catch_unwind                                 ?
+?  ¬ï Convers√£o C ? Rust (CString, CStr)                      ?
+?  ¬ï Valida√ß√£o de ponteiros                                   ?
 ???????????????????????????????????????????????????????????????
                      ? Tipos Rust nativos
                      ?
 ???????????????????????????????????????????????????????????????
 ?           Runtime Tokio + reqwest                           ?
-?  ï Runtime async compartilhado                              ?
-?  ï Cliente HTTP (reqwest)                                   ?
-?  ï Bridge async?sync (block_on)                             ?
+?  ¬ï Runtime async compartilhado                              ?
+?  ¬ï Cliente HTTP (reqwest)                                   ?
+?  ¬ï Bridge async?sync (block_on)                             ?
 ???????????????????????????????????????????????????????????????
                      ?
                      ?
@@ -43,13 +43,13 @@
 
 ---
 
-## ?? Garantias de SeguranÁa
+## ?? Garantias de Seguran√ßa
 
-### 1. ProteÁ„o contra Panic Unwinding
+### 1. Prote√ß√£o contra Panic Unwinding
 
-**Problema**: Panics em Rust n„o podem atravessar a fronteira FFI de forma segura. Se um panic n„o for capturado, resulta em comportamento indefinido.
+**Problema**: Panics em Rust n√£o podem atravessar a fronteira FFI de forma segura. Se um panic n√£o for capturado, resulta em comportamento indefinido.
 
-**SoluÁ„o**: Macro `catch_panic!` que encapsula todo cÛdigo FFI:
+**Solu√ß√£o**: Macro `catch_panic!` que encapsula todo c√≥digo FFI:
 
 ```rust
 macro_rules! catch_panic {
@@ -68,13 +68,13 @@ macro_rules! catch_panic {
 }
 ```
 
-**Garantia**: Nenhum panic do Rust jamais chegar· ao Harbour. Todos s„o capturados e convertidos em strings de erro.
+**Garantia**: Nenhum panic do Rust jamais chegar√° ao Harbour. Todos s√£o capturados e convertidos em strings de erro.
 
 ---
 
-### 2. Gerenciamento de MemÛria
+### 2. Gerenciamento de Mem√≥ria
 
-#### AlocaÁ„o (Rust ? Harbour)
+#### Aloca√ß√£o (Rust ? Harbour)
 
 ```rust
 // Rust aloca no heap e retorna ponteiro bruto
@@ -82,7 +82,7 @@ let c_string = CString::new(response_body)?;
 c_string.into_raw()  // Transfere ownership para o chamador
 ```
 
-#### LiberaÁ„o (Harbour ? Rust)
+#### Libera√ß√£o (Harbour ? Rust)
 
 ```rust
 #[no_mangle]
@@ -90,7 +90,7 @@ pub extern "C" fn rust_free_string(s: *mut c_char) {
     let _ = panic::catch_unwind(|| {
         if !s.is_null() {
             unsafe {
-                let _ = CString::from_raw(s);  // ReconstrÛi e libera
+                let _ = CString::from_raw(s);  // Reconstr√≥i e libera
             }
         }
     });
@@ -101,29 +101,29 @@ pub extern "C" fn rust_free_string(s: *mut c_char) {
 // Harbour wrapper
 c_response = rust_http_get_sync(c_url);
 hb_retc(c_response);           // Copia para Harbour
-rust_free_string(c_response);  // Libera memÛria Rust
+rust_free_string(c_response);  // Libera mem√≥ria Rust
 ```
 
 **Garantia**:
-- MemÛria alocada pelo Rust È sempre liberada pelo Rust
-- Harbour recebe cÛpia via `hb_retc()`, nunca ponteiro direto
-- Zero vazamentos de memÛria
+- Mem√≥ria alocada pelo Rust √© sempre liberada pelo Rust
+- Harbour recebe c√≥pia via `hb_retc()`, nunca ponteiro direto
+- Zero vazamentos de mem√≥ria
 
 ---
 
-### 3. ValidaÁ„o de Ponteiros
+### 3. Valida√ß√£o de Ponteiros
 
-Todo ponteiro recebido do Harbour È validado:
+Todo ponteiro recebido do Harbour √© validado:
 
 ```rust
-// ValidaÁ„o 1: Ponteiro nulo
+// Valida√ß√£o 1: Ponteiro nulo
 if url_ptr.is_null() {
     return CString::new("ERROR: URL pointer is null")
         .unwrap_or_else(|_| CString::new("ERROR").unwrap())
         .into_raw();
 }
 
-// ValidaÁ„o 2: UTF-8 v·lido
+// Valida√ß√£o 2: UTF-8 v√°lido
 let url_c_str = unsafe { CStr::from_ptr(url_ptr) };
 let url = match url_c_str.to_str() {
     Ok(s) => s,
@@ -135,15 +135,15 @@ let url = match url_c_str.to_str() {
 };
 ```
 
-**Garantia**: Ponteiros inv·lidos nunca causam segfault. Retornam erro trat·vel.
+**Garantia**: Ponteiros inv√°lidos nunca causam segfault. Retornam erro trat√°vel.
 
 ---
 
 ### 4. Bridge Async-to-Sync
 
-**Desafio**: `reqwest` È primariamente assÌncrono, mas FFI requer funÁıes sÌncronas.
+**Desafio**: `reqwest` √© primariamente ass√≠ncrono, mas FFI requer fun√ß√µes s√≠ncronas.
 
-**SoluÁ„o**: Runtime Tokio compartilhado inicializado uma ˙nica vez:
+**Solu√ß√£o**: Runtime Tokio compartilhado inicializado uma √∫nica vez:
 
 ```rust
 use std::sync::Once;
@@ -172,14 +172,14 @@ let response = rt.block_on(async {
 
 **Garantia**:
 - Runtime criado apenas uma vez (thread-safe via `Once`)
-- Zero overhead de inicializaÁ„o apÛs primeira chamada
-- Thread-safe: m˙ltiplas threads Harbour podem chamar simultaneamente
+- Zero overhead de inicializa√ß√£o ap√≥s primeira chamada
+- Thread-safe: m√∫ltiplas threads Harbour podem chamar simultaneamente
 
 ---
 
 ## ?? Fluxo de Dados
 
-### RequisiÁ„o HTTP GET
+### Requisi√ß√£o HTTP GET
 
 ```
 Harbour                     C Wrapper                   Rust FFI
@@ -208,9 +208,9 @@ Harbour                     C Wrapper                   Rust FFI
 
 ---
 
-## ?? Testes e ValidaÁ„o
+## ?? Testes e Valida√ß√£o
 
-### Testes Unit·rios Rust
+### Testes Unit√°rios Rust
 
 ```bash
 cd src_rust
@@ -218,11 +218,11 @@ cargo test
 ```
 
 Testes implementados:
-- ? ValidaÁ„o de URLs
-- ? LiberaÁ„o de ponteiro nulo
-- ? ObtenÁ„o de vers„o da biblioteca
+- ? Valida√ß√£o de URLs
+- ? Libera√ß√£o de ponteiro nulo
+- ? Obten√ß√£o de vers√£o da biblioteca
 
-### Testes de IntegraÁ„o
+### Testes de Integra√ß√£o
 
 Execute o programa de exemplos:
 
@@ -231,21 +231,21 @@ export LD_LIBRARY_PATH=src_rust/target/release:$LD_LIBRARY_PATH
 ./harbour_http_example
 ```
 
-Cen·rios testados:
-- ? RequisiÁıes GET bem-sucedidas
-- ? RequisiÁıes POST com JSON
+Cen√°rios testados:
+- ? Requisi√ß√µes GET bem-sucedidas
+- ? Requisi√ß√µes POST com JSON
 - ? Tratamento de erros HTTP (404, 500, etc.)
-- ? URLs inv·lidas
+- ? URLs inv√°lidas
 - ? Timeouts e falhas de rede
-- ? M˙ltiplas requisiÁıes simult‚neas
+- ? M√∫ltiplas requisi√ß√µes simult√¢neas
 
 ---
 
-## ? OtimizaÁıes de Performance
+## ? Otimiza√ß√µes de Performance
 
 ### 1. Runtime Compartilhado
 
-? **Abordagem IngÍnua** (cria runtime a cada chamada):
+? **Abordagem Ing√™nua** (cria runtime a cada chamada):
 ```rust
 pub extern "C" fn slow_version(url: *const c_char) -> *mut c_char {
     let rt = Runtime::new().unwrap();  // ~1-5ms overhead
@@ -256,12 +256,12 @@ pub extern "C" fn slow_version(url: *const c_char) -> *mut c_char {
 ? **Abordagem Otimizada** (runtime compartilhado):
 ```rust
 pub extern "C" fn fast_version(url: *const c_char) -> *mut c_char {
-    let rt = get_runtime();  // ~0?s overhead apÛs primeira chamada
+    let rt = get_runtime();  // ~0?s overhead ap√≥s primeira chamada
     // ...
 }
 ```
 
-**Ganho**: 1000x mais r·pido apÛs primeira inicializaÁ„o.
+**Ganho**: 1000x mais r√°pido ap√≥s primeira inicializa√ß√£o.
 
 ### 2. LTO (Link-Time Optimization)
 
@@ -269,14 +269,14 @@ pub extern "C" fn fast_version(url: *const c_char) -> *mut c_char {
 [profile.release]
 opt-level = 3
 lto = true           # ? Habilita LTO
-codegen-units = 1    # ? OtimizaÁ„o cross-crate
+codegen-units = 1    # ? Otimiza√ß√£o cross-crate
 ```
 
-**Ganho**: 10-20% reduÁ„o no tamanho do bin·rio, 5-10% melhoria de performance.
+**Ganho**: 10-20% redu√ß√£o no tamanho do bin√°rio, 5-10% melhoria de performance.
 
-### 3. CompilaÁ„o Nativa
+### 3. Compila√ß√£o Nativa
 
-Para otimizar para CPU especÌfica:
+Para otimizar para CPU espec√≠fica:
 
 ```bash
 RUSTFLAGS="-C target-cpu=native" cargo build --release
@@ -288,9 +288,9 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 
 ### Problema: "symbol not found" ao executar
 
-**Causa**: Biblioteca Rust n„o encontrada pelo loader din‚mico.
+**Causa**: Biblioteca Rust n√£o encontrada pelo loader din√¢mico.
 
-**SoluÁ„o**:
+**Solu√ß√£o**:
 ```bash
 # Linux
 export LD_LIBRARY_PATH=/usr/comparta/sg/src_rust/target/release:$LD_LIBRARY_PATH
@@ -298,29 +298,29 @@ export LD_LIBRARY_PATH=/usr/comparta/sg/src_rust/target/release:$LD_LIBRARY_PATH
 # macOS
 export DYLD_LIBRARY_PATH=/usr/comparta/sg/src_rust/target/release:$DYLD_LIBRARY_PATH
 
-# Ou copie para diretÛrio padr„o
+# Ou copie para diret√≥rio padr√£o
 sudo cp src_rust/target/release/libcomparta_http.so /usr/local/lib/
 sudo ldconfig  # Linux only
 ```
 
-### Problema: Crash inexplic·vel
+### Problema: Crash inexplic√°vel
 
-**Causa**: Prov·vel double-free ou use-after-free.
+**Causa**: Prov√°vel double-free ou use-after-free.
 
 **Debug**:
 ```bash
 # Valgrind (Linux)
 valgrind --leak-check=full ./harbour_http_example
 
-# AddressSanitizer (requer recompilaÁ„o)
+# AddressSanitizer (requer recompila√ß√£o)
 RUSTFLAGS="-Z sanitizer=address" cargo build --release
 ```
 
-### Problema: RequisiÁıes falham com SSL error
+### Problema: Requisi√ß√µes falham com SSL error
 
-**Causa**: Certificados SSL n„o encontrados.
+**Causa**: Certificados SSL n√£o encontrados.
 
-**SoluÁ„o**:
+**Solu√ß√£o**:
 ```bash
 # Ubuntu/Debian
 sudo apt-get install ca-certificates
@@ -335,7 +335,7 @@ sudo yum install ca-certificates
 
 Testes realizados em: Ubuntu 22.04, Intel i7-9700K, 16GB RAM
 
-| OperaÁ„o | Tempo MÈdio | Overhead FFI |
+| Opera√ß√£o | Tempo M√©dio | Overhead FFI |
 |----------|-------------|--------------|
 | Primeira chamada (cold) | 5.2ms | 5ms (init runtime) |
 | Chamadas subsequentes (warm) | 0.15ms | 0.15ms |
@@ -343,7 +343,7 @@ Testes realizados em: Ubuntu 22.04, Intel i7-9700K, 16GB RAM
 | GET request (internet) | 250ms | < 0.1% |
 | POST request | 15ms | < 1% |
 
-**Conclus„o**: Overhead do FFI È desprezÌvel comparado ao tempo de rede.
+**Conclus√£o**: Overhead do FFI √© desprez√≠vel comparado ao tempo de rede.
 
 ---
 
@@ -351,19 +351,19 @@ Testes realizados em: Ubuntu 22.04, Intel i7-9700K, 16GB RAM
 
 ### Funcionalidades Planejadas
 
-- [ ] **Headers customizados**: Adicionar suporte a cabeÁalhos HTTP arbitr·rios
-- [ ] **AutenticaÁ„o**: Basic Auth, Bearer Token, OAuth
+- [ ] **Headers customizados**: Adicionar suporte a cabe√ßalhos HTTP arbitr√°rios
+- [ ] **Autentica√ß√£o**: Basic Auth, Bearer Token, OAuth
 - [ ] **Upload de arquivos**: Multipart form-data
 - [ ] **Streaming**: Download/upload de grandes arquivos
-- [ ] **WebSockets**: ComunicaÁ„o bidirecional
-- [ ] **ConfiguraÁ„o de timeout**: Timeout configur·vel por requisiÁ„o
-- [ ] **Retry autom·tico**: PolÌtica de retry configur·vel
-- [ ] **MÈtricas**: Exportar estatÌsticas de uso
+- [ ] **WebSockets**: Comunica√ß√£o bidirecional
+- [ ] **Configura√ß√£o de timeout**: Timeout configur√°vel por requisi√ß√£o
+- [ ] **Retry autom√°tico**: Pol√≠tica de retry configur√°vel
+- [ ] **M√©tricas**: Exportar estat√≠sticas de uso
 
 ### Melhorias de API
 
 ```rust
-// API futura com configuraÁ„o avanÁada
+// API futura com configura√ß√£o avan√ßada
 #[no_mangle]
 pub extern "C" fn rust_http_get_advanced(
     url: *const c_char,
@@ -375,9 +375,9 @@ pub extern "C" fn rust_http_get_advanced(
 
 ---
 
-## ?? ReferÍncias TÈcnicas
+## ?? Refer√™ncias T√©cnicas
 
-### DocumentaÁ„o
+### Documenta√ß√£o
 
 - [Rust FFI](https://doc.rust-lang.org/nomicon/ffi.html)
 - [The Rustonomicon](https://doc.rust-lang.org/nomicon/)
@@ -391,12 +391,12 @@ pub extern "C" fn rust_http_get_advanced(
 - [The Rust Programming Language (Book)](https://doc.rust-lang.org/book/)
 - [Understanding Ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html)
 
-### Ferramentas ⁄teis
+### Ferramentas √öteis
 
-- **cbindgen**: Gera headers C a partir de cÛdigo Rust
+- **cbindgen**: Gera headers C a partir de c√≥digo Rust
 - **bindgen**: Gera bindings Rust a partir de headers C
 - **cargo-expand**: Expande macros Rust
-- **valgrind**: DetecÁ„o de leaks de memÛria
+- **valgrind**: Detec√ß√£o de leaks de mem√≥ria
 - **perf**: Profiling de performance
 
 ---
@@ -405,25 +405,25 @@ pub extern "C" fn rust_http_get_advanced(
 
 Para contribuir com melhorias:
 
-1. Fork o repositÛrio
+1. Fork o reposit√≥rio
 2. Crie uma branch para sua feature
 3. Implemente com testes
-4. Envie pull request com descriÁ„o detalhada
+4. Envie pull request com descri√ß√£o detalhada
 
 **Guidelines**:
-- Todo cÛdigo FFI deve usar `catch_unwind`
+- Todo c√≥digo FFI deve usar `catch_unwind`
 - Adicione testes para novos recursos
-- Documente APIs p˙blicas
-- Mantenha compatibilidade com versıes anteriores
+- Documente APIs p√∫blicas
+- Mantenha compatibilidade com vers√µes anteriores
 
 ---
 
-## ?? LicenÁa
+## ?? Licen√ßa
 
-Este cÛdigo È fornecido como exemplo educacional para demonstrar tÈcnicas de FFI entre Rust e Harbour. Adapte conforme necess·rio para seu projeto.
+Este c√≥digo √© fornecido como exemplo educacional para demonstrar t√©cnicas de FFI entre Rust e Harbour. Adapte conforme necess√°rio para seu projeto.
 
 ---
 
-**Autor**: Especialista em Sistemas de Baixo NÌvel
+**Autor**: Especialista em Sistemas de Baixo N√≠vel
 **Data**: 2026-01-07
-**Vers„o**: 1.0.0
+**Vers√£o**: 1.0.0
