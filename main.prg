@@ -1,12 +1,22 @@
 /* =====================================================================
-   Exemplo de uso da Biblioteca FFI Rust <-> Harbour
 
    Ponte segura entre Rust (reqwest) e Harbour Project
    ===================================================================== */
 
+#pragma BEGINDUMP
+// ======================================================================
+// Declarações externas das funções Rust (para linkagem)
+// ======================================================================
+
 #include "hbapi.h"
 #include "hbapiitm.h"
 #include "hbapifs.h"
+
+extern char * rust_http_get_sync( const char * url );
+extern char * rust_http_post_json( const char * url, const char * json );
+extern void rust_free_string( char * s );
+extern int rust_is_url_valid( const char * url );
+extern const char * rust_get_version( void );
 
 // ======================================================================
 // Declarações das funções Rust exportadas via FFI
@@ -175,22 +185,20 @@ HB_FUNC( RUST_VERSION )
 }
 
 // ======================================================================
-// Declarações externas das funções Rust (para linkagem)
-// ======================================================================
-
-extern char * rust_http_get_sync( const char * url );
-extern char * rust_http_post_json( const char * url, const char * json );
-extern void rust_free_string( char * s );
-extern int rust_is_url_valid( const char * url );
-extern const char * rust_get_version( void );
-
-// ======================================================================
 // Exemplo de programa principal em Harbour
 // ======================================================================
 
 /*
+*/
+
+#pragma ENDDUMP
+
+REQUEST HB_CODEPAGE_UTF8
+
 PROCEDURE Main()
    LOCAL cUrl, cResponse, cJson
+
+   HB_CDPSELECT( "UTF8" )
 
    // Exibe versão da biblioteca
    ? "==================================="
@@ -243,6 +251,4 @@ PROCEDURE Main()
    ? "Testes concluídos!"
    ? "==================================="
 
-   RETURN
-*/
-
+RETURN

@@ -1,0 +1,6 @@
+-oharbour_http_example
+main.prg
+-lcomparta_http
+-L./src_rust/target/release
+
+

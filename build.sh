@@ -17,20 +17,20 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-# Diretórios
+# Diretï¿½rios
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUST_DIR="$SCRIPT_DIR/src_rust"
 TARGET_DIR="$RUST_DIR/target/release"
 
 # ====================================================================
-# 1. Verificar pré-requisitos
+# 1. Verificar prï¿½-requisitos
 # ====================================================================
 
-echo "1. Verificando pré-requisitos..."
+echo "1. Verificando prï¿½-requisitos..."
 
 # Verifica Rust
 if ! command -v cargo &> /dev/null; then
-    echo -e "${RED}? Rust não encontrado!${NC}"
+    echo -e "${RED}? Rust nï¿½o encontrado!${NC}"
     echo "  Instale com: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
     exit 1
 fi
@@ -41,7 +41,7 @@ if command -v hbmk2 &> /dev/null; then
     echo -e "${GREEN}? Harbour encontrado: $(hbmk2 --version 2>&1 | head -n1)${NC}"
     HAS_HARBOUR=1
 else
-    echo -e "${YELLOW}? Harbour não encontrado - apenas a biblioteca Rust será compilada${NC}"
+    echo -e "${YELLOW}? Harbour nï¿½o encontrado - apenas a biblioteca Rust serï¿½ compilada${NC}"
     HAS_HARBOUR=0
 fi
 
@@ -60,7 +60,7 @@ cargo build --release
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}? Biblioteca Rust compilada com sucesso!${NC}"
 
-    # Mostra informações sobre a biblioteca gerada
+    # Mostra informaï¿½ï¿½es sobre a biblioteca gerada
     if [ -f "$TARGET_DIR/libcomparta_http.so" ]; then
         LIB_FILE="$TARGET_DIR/libcomparta_http.so"
         echo "  Arquivo: $LIB_FILE"
@@ -97,14 +97,14 @@ fi
 echo ""
 
 # ====================================================================
-# 4. Build do executável Harbour (opcional)
+# 4. Build do executï¿½vel Harbour (opcional)
 # ====================================================================
 
 if [ $HAS_HARBOUR -eq 1 ]; then
-    echo "4. Compilando executável Harbour..."
+    echo "4. Compilando executï¿½vel Harbour..."
     cd "$SCRIPT_DIR"
 
-    # Detecta biblioteca dinâmica
+    # Detecta biblioteca dinï¿½mica
     if [ -f "$TARGET_DIR/libcomparta_http.so" ]; then
         LIB_NAME="comparta_http"
         LIB_EXT="so"
@@ -115,20 +115,21 @@ if [ $HAS_HARBOUR -eq 1 ]; then
         LIB_NAME="comparta_http"
         LIB_EXT="dll"
     else
-        echo -e "${RED}? Biblioteca dinâmica não encontrada${NC}"
+        echo -e "${RED}? Biblioteca dinï¿½mica nï¿½o encontrada${NC}"
         exit 1
     fi
 
     # Compila com hbmk2
-    # Nota: Ajuste os parâmetros conforme necessário para sua instalação do Harbour
+    # Nota: Ajuste os parï¿½metros conforme necessï¿½rio para sua instalaï¿½ï¿½o do Harbour
     hbmk2 main.prg \
         -L"$TARGET_DIR" \
         -l"$LIB_NAME" \
+        -static \
         -workdir=.hbmk \
         -o"harbour_http_example"
 
     if [ $? -eq 0 ]; then
-        echo -e "${GREEN}? Executável Harbour compilado com sucesso!${NC}"
+        echo -e "${GREEN}? Executï¿½vel Harbour compilado com sucesso!${NC}"
         echo "  Execute: ./harbour_http_example"
 
         # Configura LD_LIBRARY_PATH para encontrar a biblioteca
@@ -137,11 +138,11 @@ if [ $HAS_HARBOUR -eq 1 ]; then
         echo "  export LD_LIBRARY_PATH=$TARGET_DIR:\$LD_LIBRARY_PATH"
         echo "  ./harbour_http_example"
     else
-        echo -e "${RED}? Falha ao compilar executável Harbour${NC}"
+        echo -e "${RED}? Falha ao compilar executï¿½vel Harbour${NC}"
         exit 1
     fi
 else
-    echo "4. Compilação Harbour pulada (hbmk2 não encontrado)"
+    echo "4. Compilaï¿½ï¿½o Harbour pulada (hbmk2 nï¿½o encontrado)"
 fi
 
 echo ""
@@ -151,10 +152,10 @@ echo ""
 # ====================================================================
 
 echo "======================================"
-echo "Build concluído com sucesso!"
+echo "Build concluï¿½do com sucesso!"
 echo "======================================"
 echo ""
-echo "Próximos passos:"
+echo "Prï¿½ximos passos:"
 echo ""
 echo "1. Testar a biblioteca Rust:"
 echo "   cd $RUST_DIR"
